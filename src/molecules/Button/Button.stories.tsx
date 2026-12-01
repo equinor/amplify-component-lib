@@ -216,6 +216,17 @@ export const FullWidth: Story = {
   name: 'Full width',
 };
 
+export const LongText: Story = {
+  render: (args) => (
+    <div style={{ width: '240px' }}>
+      <Button {...args} fullWidth>
+        This is a very long button text that wraps onto multiple lines
+      </Button>
+    </div>
+  ),
+  name: 'Long text',
+};
+
 export const LinkButton: Story = {
   render: () => {
     return <Button linkOptions={{ to: '/faq' }}>I am a link</Button>;
