@@ -608,6 +608,21 @@ const optionalSurvey: UserSurveyVm = {
   ],
 };
 
+export const OptionalQuestionSurvey: Story = {
+  args: {},
+  parameters: {
+    msw: {
+      handlers: [
+        ...surveyHandlers,
+        http.get(
+          '*/api/v1/surveys/applications/:applicationName/me',
+          async () => HttpResponse.json(optionalSurvey)
+        ),
+      ],
+    },
+  },
+};
+
 export const TestOptionalQuestion: Story = {
   tags: ['!dev', '!autodocs'],
   args: {},
