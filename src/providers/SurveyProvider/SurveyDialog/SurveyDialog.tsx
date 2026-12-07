@@ -5,7 +5,7 @@ import { QuestionType, SurveyType } from '@equinor/subsurface-app-management';
 
 import { useSurvey } from '../hooks/useSurvey';
 import { SurveyQuestion } from './SurveyQuestion/SurveyQuestion';
-import { Content } from './SurveyDialog.styles';
+import { Content, QuestionHeader } from './SurveyDialog.styles';
 import { SurveyProgress } from './SurveyProgress';
 import { UmuxDialog } from './UmuxDialog';
 import { colors } from 'src/atoms';
@@ -145,17 +145,19 @@ export const SurveyDialog: FC = () => {
     >
       <Content>
         <SurveyProgress />
-        <Typography variant="body_short_bold">
-          {currentQuestion.questionText}
-        </Typography>
-        {isOptional && (
-          <Typography
-            color={colors.text.static_icons__tertiary.rgba}
-            variant="meta"
-          >
-            Optional
+        <QuestionHeader>
+          <Typography variant="body_short_bold">
+            {currentQuestion.questionText}
           </Typography>
-        )}
+          {isOptional && (
+            <Typography
+              color={colors.text.static_icons__tertiary.rgba}
+              variant="meta"
+            >
+              Optional
+            </Typography>
+          )}
+        </QuestionHeader>
         <SurveyQuestion />
       </Content>
     </Dialog>
