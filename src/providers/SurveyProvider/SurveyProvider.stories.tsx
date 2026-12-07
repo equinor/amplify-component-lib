@@ -87,11 +87,13 @@ const standardSurvey: UserSurveyVm = {
       type: QuestionType.TEXT,
       order: 1,
       questionText: 'This is the question text',
+      isOptional: false,
     },
     {
       questionId: { value: 'choiceQuestion' },
       type: QuestionType.CHOICE,
       questionText: 'Choose one please',
+      isOptional: false,
       order: 2,
       multipleChoiceVm: {
         maxSelectableOptions: 1,
@@ -119,6 +121,7 @@ const standardSurvey: UserSurveyVm = {
       type: QuestionType.LINEAR_SCALE,
       order: 3,
       questionText: 'Is this useful?',
+      isOptional: false,
       linearScaleVm: {
         minValue: 1,
         minLabel: 'Strongly disagree',
@@ -323,6 +326,7 @@ const checkboxSurvey: UserSurveyVm = {
       questionId: { value: 'multiChoiceQuestion' },
       type: QuestionType.CHOICE,
       questionText: 'Choose up to two please',
+      isOptional: false,
       order: 1,
       multipleChoiceVm: {
         maxSelectableOptions: 2,
@@ -403,6 +407,7 @@ const umuxSurvey: UserSurveyVm = {
     {
       type: QuestionType.LINEAR_SCALE,
       questionText: 'Acquire is easy to use.',
+      isOptional: false,
       questionId: {
         value: 'someId',
       },
@@ -417,6 +422,7 @@ const umuxSurvey: UserSurveyVm = {
     {
       type: QuestionType.LINEAR_SCALE,
       questionText: 'Acquire meets my needs.',
+      isOptional: false,
       questionId: {
         value: 'someOtherId',
       },
@@ -597,7 +603,7 @@ const optionalSurvey: UserSurveyVm = {
     {
       ...standardSurvey.questions[0],
       isOptional: true,
-    } as UserSurveyVm['questions'][number],
+    },
     standardSurvey.questions[1],
   ],
 };

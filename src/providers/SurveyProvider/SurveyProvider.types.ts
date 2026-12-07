@@ -1,9 +1,6 @@
 import { QuestionType, QuestionVm } from '@equinor/subsurface-app-management';
 
-// TODO: drop the isOptional intersection once subsurface-app-management exposes it on QuestionVm
-type QuestionBase = Pick<QuestionVm, 'questionId' | 'questionText'> & {
-  isOptional?: boolean;
-};
+type QuestionBase = Pick<QuestionVm, 'questionId' | 'questionText'>;
 
 export type FreeTextQuestion = QuestionBase & {
   type: QuestionType.TEXT;

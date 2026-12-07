@@ -103,6 +103,7 @@ test('Sets activeQuestionIndex to 0 if all questions have answers', async ({
       {
         questionId: { value: 'id1' },
         questionText: 'Hei',
+        isOptional: false,
         type: QuestionType.TEXT,
         order: 1,
         answer: {
@@ -147,6 +148,7 @@ test('Sets activeQuestionIndex to the last unanswered question if some questions
       {
         questionId: { value: 'id1' },
         questionText: 'Hei',
+        isOptional: false,
         type: QuestionType.TEXT,
         order: 1,
         answer: {
@@ -157,6 +159,7 @@ test('Sets activeQuestionIndex to the last unanswered question if some questions
       {
         questionId: { value: 'id2' },
         questionText: 'Hei',
+        isOptional: false,
         type: QuestionType.TEXT,
         order: 2,
         answer: undefined,
@@ -198,6 +201,7 @@ test('Calls show from confetti provider if showConfettiOnComplete: true', async 
       {
         questionId: { value: 'id1' },
         questionText: 'Hei',
+        isOptional: false,
         type: QuestionType.TEXT,
         order: 1,
         answer: {

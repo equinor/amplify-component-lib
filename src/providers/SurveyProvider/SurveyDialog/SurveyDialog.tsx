@@ -30,9 +30,7 @@ export const SurveyDialog: FC = () => {
     return null;
 
   const currentQuestion = activeSurvey.questions[activeQuestionIndex];
-  // TODO: read isOptional from QuestionVm once subsurface-app-management exposes it
-  const isOptional =
-    (currentQuestion as { isOptional?: boolean }).isOptional === true;
+  const { isOptional } = currentQuestion;
 
   const isAnswerEmpty = () => {
     if (!currentAnswer) return true;
