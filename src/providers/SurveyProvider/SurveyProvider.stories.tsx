@@ -590,3 +590,51 @@ export const TestNoActiveSurvey: Story = {
     await expect(canvas.queryByRole('dialog')).not.toBeInTheDocument();
   },
 };
+
+const optionalSurvey: UserSurveyVm = {
+  ...standardSurvey,
+  questions: [
+    {
+      ...standardSurvey.questions[0],
+      isOptional: true,
+    } as UserSurveyVm['questions'][number],
+    standardSurvey.questions[1],
+  ],
+};
+
+export const TestOptionalQuestion: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: {},
+  parameters: {
+    msw: {
+      handlers: [
+        ...surveyHandlers,
+        http.get(
+          '*/api/v1/surveys/applications/:applicationName/me',
+          async () => HttpResponse.json(optionalSurvey)
+        ),
+      ],
+    },
+  },
+  play: async ({ canvas, step }) => {
+    await step(
+      'Optional question can be skipped without answering',
+      async () => {
+        await expect(await canvas.findByText('Optional')).toBeInTheDocument();
+        const nextButton = canvas.getByRole('button', { name: /get started/i });
+        await expect(nextButton).toBeEnabled();
+        await userEvent.click(nextButton);
+      }
+    );
+
+    await step('Moves on to the required question', async () => {
+      await expect(
+        await canvas.findByText(optionalSurvey.questions[1].questionText)
+      ).toBeInTheDocument();
+      await expect(canvas.queryByText('Optional')).not.toBeInTheDocument();
+      await expect(
+        canvas.getByRole('button', { name: /complete/i })
+      ).toBeDisabled();
+    });
+  },
+};

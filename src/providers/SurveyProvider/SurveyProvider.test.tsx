@@ -64,6 +64,7 @@ const mockContextValue: SurveyContextType = {
   activeQuestionIndex: 0,
   setActiveQuestionIndex: vi.fn(),
   answerQuestion: vi.fn(),
+  skipQuestion: vi.fn(),
   currentAnswer: undefined,
   setCurrentAnswer: vi.fn(),
   cancelSurvey: vi.fn(),

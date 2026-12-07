@@ -8,6 +8,7 @@ import { SurveyQuestion } from './SurveyQuestion/SurveyQuestion';
 import { Content } from './SurveyDialog.styles';
 import { SurveyProgress } from './SurveyProgress';
 import { UmuxDialog } from './UmuxDialog';
+import { colors } from 'src/atoms';
 import { Dialog, type DialogProps } from 'src/molecules/Dialog/Dialog';
 
 export const SurveyDialog: FC = () => {
@@ -18,6 +19,7 @@ export const SurveyDialog: FC = () => {
     cancelSurvey,
     hideSurvey,
     answerQuestion,
+    skipQuestion,
     currentAnswer,
     setCurrentAnswer,
     isCancelled,
@@ -27,34 +29,19 @@ export const SurveyDialog: FC = () => {
   if (!activeSurvey || activeQuestionIndex === undefined || isCancelled)
     return null;
 
-  const handleAnswer = async () => {
-    /* v8 ignore next */
-    if (!currentAnswer) return;
+  const currentQuestion = activeSurvey.questions[activeQuestionIndex];
+  // TODO: read isOptional from QuestionVm once subsurface-app-management exposes it
+  const isOptional =
+    (currentQuestion as { isOptional?: boolean }).isOptional === true;
 
-    setIsAnswering(true);
-    try {
-      await answerQuestion({
-        ...currentAnswer,
-        selectedOptionIds: currentAnswer?.selectedOptionIds ?? [],
-      });
-    } finally {
-      setIsAnswering(false);
-    }
-  };
-
-  const disabledNextAction = () => {
+  const isAnswerEmpty = () => {
     if (!currentAnswer) return true;
-    /* v8 ignore next */
-    const currentQuestion = activeSurvey?.questions[activeQuestionIndex ?? 0];
 
     switch (currentQuestion.type) {
       case QuestionType.CHOICE:
         return (
           !currentAnswer.selectedOptionIds ||
-          currentAnswer.selectedOptionIds.length === 0 ||
-          currentAnswer.selectedOptionIds.length >
-            /* v8 ignore next */
-            (currentQuestion.multipleChoiceVm?.maxSelectableOptions ?? 0)
+          currentAnswer.selectedOptionIds.length === 0
         );
       case QuestionType.LINEAR_SCALE:
         return currentAnswer.numericAnswer === undefined;
@@ -65,6 +52,38 @@ export const SurveyDialog: FC = () => {
     }
   };
 
+  const isAnswerInvalid = () => {
+    if (isAnswerEmpty()) return true;
+
+    if (currentQuestion.type === QuestionType.CHOICE) {
+      return (
+        (currentAnswer?.selectedOptionIds?.length ?? 0) >
+        /* v8 ignore next */
+        (currentQuestion.multipleChoiceVm?.maxSelectableOptions ?? 0)
+      );
+    }
+    return false;
+  };
+
+  const handleAnswer = async () => {
+    setIsAnswering(true);
+    try {
+      if (isOptional && isAnswerEmpty()) {
+        await skipQuestion();
+        return;
+      }
+      await answerQuestion({
+        ...currentAnswer,
+        selectedOptionIds: currentAnswer?.selectedOptionIds ?? [],
+      });
+    } finally {
+      setIsAnswering(false);
+    }
+  };
+
+  const disabledNextAction = () =>
+    isOptional && isAnswerEmpty() ? false : isAnswerInvalid();
+
   const handleOnBack = () => {
     if (activeQuestionIndex === 0) {
       cancelSurvey();
@@ -72,15 +91,15 @@ export const SurveyDialog: FC = () => {
     }
     const previousAnswer =
       activeSurvey.questions[activeQuestionIndex - 1].answer;
-    // Unable to test this since this never happens
-    /* v8 ignore next */
-    if (!previousAnswer) return;
 
     setActiveQuestionIndex(activeQuestionIndex - 1);
-    setCurrentAnswer({
-      id: activeSurvey.questions[activeQuestionIndex - 1].questionId,
-      ...previousAnswer,
-    });
+    // Skipped optional questions have no previous answer
+    setCurrentAnswer(
+      previousAnswer && {
+        id: activeSurvey.questions[activeQuestionIndex - 1].questionId,
+        ...previousAnswer,
+      }
+    );
   };
 
   const defaultActions: DialogProps['actions'] = [
@@ -129,8 +148,16 @@ export const SurveyDialog: FC = () => {
       <Content>
         <SurveyProgress />
         <Typography variant="body_short_bold">
-          {activeSurvey.questions[activeQuestionIndex].questionText}
+          {currentQuestion.questionText}
         </Typography>
+        {isOptional && (
+          <Typography
+            color={colors.text.static_icons__tertiary.rgba}
+            variant="meta"
+          >
+            Optional
+          </Typography>
+        )}
         <SurveyQuestion />
       </Content>
     </Dialog>
