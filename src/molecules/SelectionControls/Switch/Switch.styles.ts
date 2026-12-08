@@ -21,7 +21,8 @@ interface SwitchIconProps {
 /* Overlays the pill opposite the knob; clicks fall through to the input */
 export const SwitchIcon = styled(Icon)<SwitchIconProps>`
   position: absolute;
-  top: 12px;
+  top: 50%;
+  transform: translateY(-50%);
   left: ${({ $checked }) => ($checked ? '18px' : '30px')};
   pointer-events: none;
   opacity: 0;

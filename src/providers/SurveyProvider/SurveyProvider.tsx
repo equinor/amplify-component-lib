@@ -29,6 +29,7 @@ export interface SurveyContextType {
   answerQuestion: (
     answer: Omit<AnswerQuestionCommandDto, 'id'>
   ) => Promise<void>;
+  skipQuestion: () => Promise<void>;
   currentAnswer?: AnswerQuestionCommandDto;
   setCurrentAnswer: Dispatch<
     SetStateAction<AnswerQuestionCommandDto | undefined>
@@ -79,10 +80,12 @@ export const SurveyProvider: FC<SurveyProviderProps> = ({ children }) => {
     }
   }, [activeSurvey]);
 
-  const handleCompleteSurvey = () => {
-    if (!activeSurvey || !activeSurvey.surveyResponseId) return;
+  const handleCompleteSurvey = (surveyResponseId?: string) => {
+    const responseId =
+      surveyResponseId ?? activeSurvey?.surveyResponseId?.value;
+    if (!activeSurvey || !responseId) return;
 
-    completeSurvey(activeSurvey.surveyResponseId.value);
+    completeSurvey(responseId);
 
     showToast({
       variant: 'success',
@@ -102,9 +105,7 @@ export const SurveyProvider: FC<SurveyProviderProps> = ({ children }) => {
     /* v8 ignore end */
   };
 
-  const handleAnswerQuestion = async (
-    answer: Omit<AnswerQuestionCommandDto, 'id'>
-  ) => {
+  const getActiveQuestion = () => {
     if (
       !activeSurvey ||
       activeQuestionIndex === undefined ||
@@ -112,33 +113,59 @@ export const SurveyProvider: FC<SurveyProviderProps> = ({ children }) => {
     ) {
       throw new Error('No active survey or question to answer');
     }
+    return { survey: activeSurvey, index: activeQuestionIndex };
+  };
 
-    let surveyResponseId = activeSurvey.surveyResponseId?.value;
-    if (surveyResponseId === undefined) {
-      const data = await respondActiveSurvey({
-        surveyId: activeSurvey.surveyId,
-        optOut: false,
-      });
-      surveyResponseId = data.value;
+  const getSurveyResponseId = async (survey: UserSurveyVm) => {
+    const existingId = survey.surveyResponseId?.value;
+    if (existingId !== undefined) return existingId;
+
+    const data = await respondActiveSurvey({
+      surveyId: survey.surveyId,
+      optOut: false,
+    });
+    return data.value;
+  };
+
+  const goToNextQuestion = (
+    survey: UserSurveyVm,
+    index: number,
+    surveyResponseId: string
+  ) => {
+    if (index + 1 < survey.questions.length) {
+      setActiveQuestionIndex(index + 1);
+    } else {
+      setActiveQuestionIndex(undefined);
+      handleCompleteSurvey(surveyResponseId);
     }
+  };
+
+  const handleAnswerQuestion = async (
+    answer: Omit<AnswerQuestionCommandDto, 'id'>
+  ) => {
+    const { survey, index } = getActiveQuestion();
+    const surveyResponseId = await getSurveyResponseId(survey);
 
     await answerQuestion({
       /* v8 ignore next */
       surveyResponseId: surveyResponseId ?? '',
       body: {
-        id: activeSurvey.questions[activeQuestionIndex].questionId,
+        id: survey.questions[index].questionId,
         ...answer,
       },
     });
 
     setCurrentAnswer(undefined);
+    goToNextQuestion(survey, index, surveyResponseId);
+  };
 
-    if (activeQuestionIndex + 1 < activeSurvey.questions.length) {
-      setActiveQuestionIndex(activeQuestionIndex + 1);
-    } else {
-      setActiveQuestionIndex(undefined);
-      handleCompleteSurvey();
-    }
+  // Optional questions can be left unanswered; the response must still exist so the survey can complete
+  const handleSkipQuestion = async () => {
+    const { survey, index } = getActiveQuestion();
+    const surveyResponseId = await getSurveyResponseId(survey);
+
+    setCurrentAnswer(undefined);
+    goToNextQuestion(survey, index, surveyResponseId);
   };
 
   const handleCancelSurvey = () => {
@@ -162,12 +189,13 @@ export const SurveyProvider: FC<SurveyProviderProps> = ({ children }) => {
         activeQuestionIndex,
         setActiveQuestionIndex,
         answerQuestion: handleAnswerQuestion,
+        skipQuestion: handleSkipQuestion,
         cancelSurvey: handleCancelSurvey,
         hideSurvey: handleHideSurvey,
         currentAnswer,
         setCurrentAnswer,
         isCancelled,
-        completeSurvey: handleCompleteSurvey,
+        completeSurvey: () => handleCompleteSurvey(),
       }}
     >
       {children}
