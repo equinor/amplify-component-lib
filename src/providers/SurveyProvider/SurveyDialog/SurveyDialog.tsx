@@ -51,16 +51,14 @@ export const SurveyDialog: FC = () => {
   };
 
   const isAnswerInvalid = () => {
-    if (isAnswerEmpty()) return true;
+    const selectedCount = currentAnswer?.selectedOptionIds?.length ?? 0;
+    const exceedsMaxSelectable =
+      currentQuestion.type === QuestionType.CHOICE &&
+      /* v8 ignore next 2 */
+      selectedCount >
+        (currentQuestion.multipleChoiceVm?.maxSelectableOptions ?? 0);
 
-    if (currentQuestion.type === QuestionType.CHOICE) {
-      return (
-        (currentAnswer?.selectedOptionIds?.length ?? 0) >
-        /* v8 ignore next */
-        (currentQuestion.multipleChoiceVm?.maxSelectableOptions ?? 0)
-      );
-    }
-    return false;
+    return isAnswerEmpty() || exceedsMaxSelectable;
   };
 
   const handleAnswer = async () => {

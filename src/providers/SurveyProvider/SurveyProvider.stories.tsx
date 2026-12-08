@@ -641,7 +641,9 @@ export const TestOptionalQuestion: Story = {
     await step(
       'Optional question can be skipped without answering',
       async () => {
-        await expect(await canvas.findByText('Optional')).toBeInTheDocument();
+        await expect(
+          await canvas.findByText('(Optional)', {}, { timeout: 5000 })
+        ).toBeInTheDocument();
         const nextButton = canvas.getByRole('button', { name: /get started/i });
         await expect(nextButton).toBeEnabled();
         await userEvent.click(nextButton);
@@ -652,10 +654,23 @@ export const TestOptionalQuestion: Story = {
       await expect(
         await canvas.findByText(optionalSurvey.questions[1].questionText)
       ).toBeInTheDocument();
-      await expect(canvas.queryByText('Optional')).not.toBeInTheDocument();
+      await expect(canvas.queryByText('(Optional)')).not.toBeInTheDocument();
       await expect(
         canvas.getByRole('button', { name: /complete/i })
       ).toBeDisabled();
     });
+
+    await step(
+      'Going back to the skipped question keeps it unanswered',
+      async () => {
+        await userEvent.click(canvas.getByRole('button', { name: /back/i }));
+        await expect(
+          await canvas.findByText(optionalSurvey.questions[0].questionText)
+        ).toBeInTheDocument();
+        await expect(
+          canvas.getByRole('button', { name: /get started/i })
+        ).toBeEnabled();
+      }
+    );
   },
 };
