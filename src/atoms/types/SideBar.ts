@@ -14,6 +14,7 @@ export type BasicSideBarMenuItem = {
 } & SideBarMenuItemBase;
 
 export type SideBarSubMenuItem = Omit<SideBarMenuItemBase, 'icon'> & {
+  icon?: IconData;
   disabled?: boolean;
 };
 

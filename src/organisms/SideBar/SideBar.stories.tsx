@@ -4,6 +4,7 @@ import {
   dashboard,
   favorite_outlined,
   history,
+  users_circle,
 } from '@equinor/eds-icons';
 import { Meta, StoryObj } from '@storybook/react-vite';
 import { useLocation } from '@tanstack/react-router';
@@ -34,10 +35,12 @@ const menuItems: SideBarMenuItem[] = [
     items: [
       {
         name: 'My favourites',
+        icon: users_circle,
         to: '/my-favourites',
       },
       {
         name: 'Team favourites',
+        icon: history,
         to: '/team-favourites',
       },
     ],
