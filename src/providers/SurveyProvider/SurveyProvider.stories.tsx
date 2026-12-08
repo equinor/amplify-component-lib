@@ -674,3 +674,114 @@ export const TestOptionalQuestion: Story = {
     );
   },
 };
+
+const onlyOptionalSurvey: UserSurveyVm = {
+  ...optionalSurvey,
+  questions: [optionalSurvey.questions[0]],
+};
+
+const recordedRequests: string[] = [];
+const recordedResponseId = faker.string.uuid();
+
+export const TestSkipOnlyOptionalQuestionCompletesSurvey: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: {},
+  beforeEach: () => {
+    recordedRequests.length = 0;
+  },
+  parameters: {
+    msw: {
+      handlers: [
+        http.get('*/api/v1/Token/SamPortal', () =>
+          HttpResponse.text(faker.string.nanoid())
+        ),
+        http.get(
+          '*/api/v1/surveys/applications/:applicationName/me',
+          async () => HttpResponse.json(onlyOptionalSurvey)
+        ),
+        http.post('*/api/v1/surveys/:surveyId/survey/me', () => {
+          recordedRequests.push('respond');
+          return HttpResponse.json({ value: recordedResponseId });
+        }),
+        http.put('*/api/v1/surveys/:surveyResponseId/responses/me', () => {
+          recordedRequests.push('answer');
+          return HttpResponse.json({ value: faker.string.uuid() });
+        }),
+        http.put(
+          '*/api/v1/surveys/:surveyResponseId/responses/me/finalize',
+          ({ params }) => {
+            recordedRequests.push(`finalize:${params.surveyResponseId}`);
+            return HttpResponse.text('OK');
+          }
+        ),
+      ],
+    },
+  },
+  play: async ({ canvas, step }) => {
+    await expect(
+      await canvas.findByText('(Optional)', {}, { timeout: 5000 })
+    ).toBeInTheDocument();
+
+    await step('Skip the only question', async () => {
+      await userEvent.click(
+        canvas.getByRole('button', { name: /get started|next|finish/i })
+      );
+    });
+
+    await step(
+      'Response is created and finalized without an answer',
+      async () => {
+        await waitFor(() =>
+          expect(recordedRequests).toEqual([
+            'respond',
+            `finalize:${recordedResponseId}`,
+          ])
+        );
+      }
+    );
+  },
+};
+
+const answeredOptionalSurvey: UserSurveyVm = {
+  ...optionalSurvey,
+  surveyResponseId: { value: 'responseId' },
+  questions: [
+    {
+      ...optionalSurvey.questions[0],
+      answer: { answerId: { value: 'answerId' }, textAnswer: 'Saved answer' },
+    },
+    optionalSurvey.questions[1],
+  ],
+};
+
+export const TestAnsweredOptionalQuestionCannotBeSkipped: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: {},
+  parameters: {
+    msw: {
+      handlers: [
+        ...surveyHandlers,
+        http.get(
+          '*/api/v1/surveys/applications/:applicationName/me',
+          async () => HttpResponse.json(answeredOptionalSurvey)
+        ),
+      ],
+    },
+  },
+  play: async ({ canvas }) => {
+    await userEvent.click(
+      await canvas.findByRole('button', { name: /back/i }, { timeout: 5000 })
+    );
+
+    const textField = await canvas.findByRole('textbox');
+    await expect(textField).toHaveValue('Saved answer');
+    await expect(
+      canvas.getByRole('button', { name: /get started/i })
+    ).toBeEnabled();
+
+    await userEvent.clear(textField);
+    await expect(
+      canvas.getByRole('button', { name: /get started/i })
+    ).toBeDisabled();
+  },
+};

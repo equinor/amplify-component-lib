@@ -30,7 +30,8 @@ export const SurveyDialog: FC = () => {
     return null;
 
   const currentQuestion = activeSurvey.questions[activeQuestionIndex];
-  const { isOptional } = currentQuestion;
+  // The API can't clear a saved answer, so only unanswered optional questions can be skipped
+  const canSkip = currentQuestion.isOptional && !currentQuestion.answer;
 
   const isAnswerEmpty = () => {
     if (!currentAnswer) return true;
@@ -64,7 +65,7 @@ export const SurveyDialog: FC = () => {
   const handleAnswer = async () => {
     setIsAnswering(true);
     try {
-      if (isOptional && isAnswerEmpty()) {
+      if (canSkip && isAnswerEmpty()) {
         await skipQuestion();
         return;
       }
@@ -78,7 +79,7 @@ export const SurveyDialog: FC = () => {
   };
 
   const disabledNextAction = () =>
-    isOptional && isAnswerEmpty() ? false : isAnswerInvalid();
+    canSkip && isAnswerEmpty() ? false : isAnswerInvalid();
 
   const handleOnBack = () => {
     if (activeQuestionIndex === 0) {
@@ -147,7 +148,7 @@ export const SurveyDialog: FC = () => {
           <Typography variant="body_short_bold">
             {currentQuestion.questionText}
           </Typography>
-          {isOptional && (
+          {currentQuestion.isOptional && (
             <Typography
               color={colors.text.static_icons__tertiary.rgba}
               variant="meta"

@@ -195,7 +195,7 @@ export const SurveyProvider: FC<SurveyProviderProps> = ({ children }) => {
         currentAnswer,
         setCurrentAnswer,
         isCancelled,
-        completeSurvey: handleCompleteSurvey,
+        completeSurvey: () => handleCompleteSurvey(),
       }}
     >
       {children}
