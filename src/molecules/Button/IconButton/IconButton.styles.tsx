@@ -82,11 +82,11 @@ export const IconButtonWrapper = styled(
 
 export const StyledCircularProgress = styled(CircularProgress)<{
   $isTertiary: boolean;
-  $inheritedColors?: ReturnType<typeof getInheritedLoadingColors>;
+  $palette?: ReturnType<typeof getInheritedLoadingColors>;
 }>`
-  ${({ $isTertiary, $inheritedColors }) => {
+  ${({ $isTertiary, $palette }) => {
     const palette =
-      $inheritedColors ??
+      $palette ??
       ($isTertiary
         ? {
             track: colors.dataviz.lightpink.lighter,

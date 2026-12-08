@@ -2,7 +2,15 @@ import { external_link, save } from '@equinor/eds-icons';
 import { Meta, StoryObj } from '@storybook/react-vite';
 
 import { spacings } from 'src/atoms/style';
+import { Banner } from 'src/molecules/Banner/Banner';
 import { IconButton } from 'src/molecules/Button/IconButton/IconButton';
+import {
+  ExampleRow,
+  IN_COMPONENT_COLOR_LABELS,
+  InComponentContainer,
+  InComponentVariantSurfaces,
+} from 'src/molecules/Button/stories/InComponentStories';
+import { Toast } from 'src/molecules/Toast/Toast';
 import { Stack } from 'src/storybook';
 import { VariantShowcase } from 'src/storybook/VariantShowcase';
 
@@ -30,6 +38,12 @@ const meta: Meta<typeof IconButton> = {
       initial: '/',
       routes: ['$'],
     },
+    docs: {
+      description: {
+        component:
+          'Use the `primary`, `danger` and `neutral` colors for icon buttons placed directly in the UI. The `warning`, `success` and `info` colors are for in-component use only, see the "In-component variants" and "In-component examples" stories.',
+      },
+    },
   },
   argTypes: {
     loading: {
@@ -46,9 +60,10 @@ const meta: Meta<typeof IconButton> = {
       },
     },
     color: {
-      options: ['primary', 'danger'],
+      options: ['primary', 'danger', 'neutral', 'warning', 'success', 'info'],
       control: {
         type: 'select',
+        labels: IN_COMPONENT_COLOR_LABELS,
       },
     },
   },
@@ -75,6 +90,7 @@ export const Basic: Story = {
       rows={[
         { label: 'Primary', value: { color: 'primary' } },
         { label: 'Danger', value: { color: 'danger' } },
+        { label: 'Neutral', value: { color: 'neutral' } },
       ]}
     />
   ),
@@ -118,7 +134,74 @@ export const Loading: Story = {
           loading
         />
       </div>
+      <div style={{ display: 'flex', gap: spacings.medium }}>
+        <IconButton shape="circular" color="neutral" icon={save} loading />
+        <IconButton
+          shape="circular"
+          variant="ghost"
+          color="neutral"
+          icon={save}
+          loading
+        />
+      </div>
     </div>
+  ),
+};
+
+export const InComponentVariants: Story = {
+  name: 'In-component variants',
+  render: () => <InComponentVariantSurfaces />,
+};
+
+export const InComponentExamples: Story = {
+  name: 'In-component examples',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The in-component colors in use: info and warning banners, and success and info toasts.',
+      },
+    },
+  },
+  render: () => (
+    <InComponentContainer>
+      {(['info', 'warning'] as const).map((color) => (
+        <Banner
+          key={color}
+          variant={color}
+          actions={
+            <div style={{ display: 'flex', gap: spacings.small }}>
+              <IconButton
+                color={color}
+                variant="ghost"
+                icon={save}
+                aria-label="Ghost"
+              />
+              <IconButton
+                color={color}
+                variant="outlined"
+                icon={save}
+                aria-label="Outlined"
+              />
+              <IconButton color={color} icon={save} aria-label="Filled" />
+            </div>
+          }
+        >
+          {`Banner icon buttons use the ${color} color.`}
+        </Banner>
+      ))}
+      <ExampleRow>
+        {(['success', 'info'] as const).map((variant) => (
+          <Toast
+            key={variant}
+            variant={variant}
+            title={`Toast with ${variant} close button`}
+            description="The close button follows the toast color."
+            onClose={() => undefined}
+          />
+        ))}
+      </ExampleRow>
+    </InComponentContainer>
   ),
 };
 

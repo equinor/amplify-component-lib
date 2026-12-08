@@ -10,6 +10,7 @@ import {
   DismissButton,
   Message,
 } from './Banner.styles';
+import { BANNER_BUTTON_COLORS } from './Banner.tokens';
 import { getVariantIcon } from './Banner.utils';
 import { Button, ButtonProps } from 'src/molecules/Button/Button';
 
@@ -44,10 +45,11 @@ export const Banner: FC<BannerProps> = ({
   onDismiss,
   ...rest
 }) => {
+  const buttonColor = BANNER_BUTTON_COLORS[variant];
   const actionNodes =
     Array.isArray(actions) && actions.every(isActionConfig)
       ? actions.map(
-          ({ label, variant: buttonVariant, ...buttonProps }, index) => (
+          ({ label, variant: buttonVariant, color, ...buttonProps }, index) => (
             <Button
               key={index}
               variant={
@@ -55,6 +57,7 @@ export const Banner: FC<BannerProps> = ({
                 ACTION_VARIANTS[actions.length - 1 - index] ??
                 'ghost'
               }
+              color={color ?? buttonColor}
               {...buttonProps}
             >
               {label}
@@ -82,6 +85,7 @@ export const Banner: FC<BannerProps> = ({
             <DismissButton
               icon={close}
               variant="ghost"
+              color={buttonColor}
               aria-label="Dismiss banner"
               onClick={onDismiss}
             />

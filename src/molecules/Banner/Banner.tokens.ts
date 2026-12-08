@@ -2,6 +2,8 @@ import { BannerProps } from './Banner';
 import { colors } from 'src/atoms/style';
 import { DISABLED_TOKENS } from 'src/molecules/Button/tokens/disabled';
 import { createButtonTokenVariables } from 'src/molecules/Button/tokens/inherited';
+import { TOKEN_MAPPINGS } from 'src/molecules/Button/tokens/tokens';
+import type { ButtonColors } from 'src/molecules/Button/types';
 
 export const BANNER_COLORS = {
   info: {
@@ -27,8 +29,8 @@ export const BANNER_COLORS = {
   { background: string; text: string; hover: string; nestedHover: string }
 >;
 
-function createBannerButtonVariables(variant: BannerProps['variant']) {
-  const { text, hover, nestedHover } = BANNER_COLORS[variant];
+function createDangerButtonVariables() {
+  const { text, hover, nestedHover } = BANNER_COLORS.danger;
   const filledHover = {
     backgroundColor: hover,
     color: colors.text.static_icons__primary_white.rgba,
@@ -69,8 +71,16 @@ function createBannerButtonVariables(variant: BannerProps['variant']) {
   });
 }
 
+// There is no in-component danger button color, so danger banners keep their own button palette.
+export const BANNER_BUTTON_COLORS = {
+  info: 'info',
+  warning: 'warning',
+  danger: undefined,
+} satisfies Record<BannerProps['variant'], ButtonColors | undefined>;
+
+// Lets nested buttons without an explicit color inherit the banner's button colors.
 export const BANNER_BUTTON_VARIABLES = {
-  info: createBannerButtonVariables('info'),
-  warning: createBannerButtonVariables('warning'),
-  danger: createBannerButtonVariables('danger'),
+  info: createButtonTokenVariables(TOKEN_MAPPINGS.info),
+  warning: createButtonTokenVariables(TOKEN_MAPPINGS.warning),
+  danger: createDangerButtonVariables(),
 };

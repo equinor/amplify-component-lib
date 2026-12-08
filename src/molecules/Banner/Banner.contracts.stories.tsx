@@ -503,8 +503,17 @@ export const ButtonStates: Story = {
                     : expected.backgroundColor,
               };
               await expect(buttonStyle(button)).toEqual(hover);
+              // Danger keeps the banner palette, where pressed matches hover.
+              const pressed =
+                variant === 'danger' || buttonVariant === 'filled'
+                  ? hover
+                  : {
+                      color: expected.backgroundColor,
+                      backgroundColor: 'rgba(0, 0, 0, 0)',
+                      borderColor: expected.backgroundColor,
+                    };
               await pointer.click(button);
-              await expect(onPress).toHaveBeenLastCalledWith(true, hover);
+              await expect(onPress).toHaveBeenLastCalledWith(true, pressed);
               await pointer.unhover(button);
               await expect(
                 buttonStyle(

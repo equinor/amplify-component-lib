@@ -13,7 +13,10 @@ import {
   HiddenContent,
   PaddedContent,
 } from 'src/molecules/Button/Button.styles';
-import { getLoadingColor } from 'src/molecules/Button/Button.utils';
+import {
+  getLoadingColor,
+  getLoadingPalette,
+} from 'src/molecules/Button/Button.utils';
 import {
   getInheritedLoadingColors,
   INHERITED_BUTTON_TOKENS,
@@ -43,6 +46,10 @@ const BaseButton: FC<BaseButtonProps> = ({
     color === undefined
       ? INHERITED_BUTTON_TOKENS[variant]
       : TOKEN_MAPPINGS[color][variant];
+  const loadingPalette =
+    color === undefined
+      ? getInheritedLoadingColors(variant)
+      : getLoadingPalette({ color, variant });
   const contentCount = [leadingContent, trailingContent].filter(Boolean).length;
 
   return (
@@ -67,11 +74,7 @@ const BaseButton: FC<BaseButtonProps> = ({
           <CenteredContent>
             <DotProgress
               color={getLoadingColor({ color: color ?? 'primary', variant })}
-              style={
-                color === undefined
-                  ? { fill: getInheritedLoadingColors(variant).color }
-                  : undefined
-              }
+              style={loadingPalette && { fill: loadingPalette.color }}
             />
           </CenteredContent>
         </>
