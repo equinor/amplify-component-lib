@@ -269,6 +269,23 @@ describe.each(['expanded', 'collapsed'])('MenuItem - sidebar %s', (state) => {
       }
     });
 
+    test.each([false, true])(
+      'Shows sub item icons when isSearchable=%s',
+      async (isSearchable) => {
+        const props = fakeCollapsibleProps();
+        props.isSearchable = isSearchable;
+        props.items = props.items.map((item) => ({ ...item, icon: home }));
+
+        await renderWithSidebarWrapper(<MenuItem {...props} />);
+
+        await userEvent.setup().click(screen.getByRole('button'));
+
+        expect(await screen.findAllByTestId('sub-item-icon')).toHaveLength(
+          props.items.length
+        );
+      }
+    );
+
     test('Able open and select sub page', async () => {
       const props = fakeCollapsibleProps();
 

@@ -207,7 +207,14 @@ export const CollapsableMenuItem: FC<CollapsableMenuItemProps> = ({
                 as={TanstackLink}
                 key={`${item.to}-${item.name}`}
                 active={!!matchRoute({ ...item })}
-                style={{ width: '256px' }}
+                style={{
+                  width: '256px',
+                  ...(itemIcon && {
+                    minHeight: '48px',
+                    paddingBlock: '12px',
+                    boxSizing: 'border-box',
+                  }),
+                }}
                 {...item}
               >
                 {itemIcon && (
