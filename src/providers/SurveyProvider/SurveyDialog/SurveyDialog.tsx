@@ -154,7 +154,7 @@ export const SurveyDialog: FC = () => {
               color={colors.text.static_icons__tertiary.rgba}
               variant="meta"
             >
-              Optional
+              (Optional)
             </Typography>
           )}
         </QuestionHeader>
