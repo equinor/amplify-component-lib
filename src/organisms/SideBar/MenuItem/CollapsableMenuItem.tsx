@@ -167,8 +167,13 @@ export const CollapsableMenuItem: FC<CollapsableMenuItemProps> = ({
         {isSearchable ? (
           <SearchableSubMenu items={items} name={name} isOpen={isOpen} />
         ) : (
-          items.map((item, index) => (
+          items.map(({ icon: itemIcon, ...item }, index) => (
             <Child key={index} $disabled={item.disabled || false} {...item}>
+              {itemIcon && (
+                <IconContainer data-testid="sub-item-icon">
+                  <Icon data={itemIcon} size={24} />
+                </IconContainer>
+              )}
               <ItemText
                 $active={isActive}
                 $disabled={item.disabled || false}
@@ -197,14 +202,29 @@ export const CollapsableMenuItem: FC<CollapsableMenuItemProps> = ({
           {isSearchable ? (
             <SearchableSubMenu items={items} name={name} isOpen={isOpen} />
           ) : (
-            items.map((item) => (
+            items.map(({ icon: itemIcon, ...item }) => (
               <Menu.Item
                 as={TanstackLink}
                 key={`${item.to}-${item.name}`}
                 active={!!matchRoute({ ...item })}
-                style={{ width: '256px' }}
+                style={{
+                  width: '256px',
+                  ...(itemIcon && {
+                    minHeight: '48px',
+                    paddingBlock: '12px',
+                    boxSizing: 'border-box',
+                  }),
+                }}
                 {...item}
               >
+                {itemIcon && (
+                  <Icon
+                    data={itemIcon}
+                    size={24}
+                    color={colors.interactive.primary__resting.rgba}
+                    data-testid="sub-item-icon"
+                  />
+                )}
                 {item.name}
               </Menu.Item>
             ))

@@ -1,0 +1,27 @@
+name: Pull request feature deploy
+concurrency:
+  # Unrelated labels get a unique group so they can't cancel a running deploy.
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}-${{ github.event.action == 'labeled' && github.event.label.name != 'deploy-feature' && github.run_id || 'deploy' }}
+  cancel-in-progress: true
+
+# Runs on every push to the PR, and when a label is added, so the other PR
+# checks in pull_request.yaml are not re-run by labelling.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+    branches: [main, next]
+permissions:
+  contents: read
+
+jobs:
+  build-deploy-feature-radix:
+    if: ${{ startsWith(github.head_ref, 'feat') && contains(github.event.pull_request.labels.*.name, 'deploy-feature') && (github.event.action != 'labeled' || github.event.label.name == 'deploy-feature') }}
+    name: Build and deploy to feature env
+    permissions:
+      id-token: write
+      contents: read
+    uses: ./.github/workflows/build_deploy_radix.yaml
+    with:
+      environment-name: feature
+      to-environment: feature
+      branch: ${{ github.head_ref }}

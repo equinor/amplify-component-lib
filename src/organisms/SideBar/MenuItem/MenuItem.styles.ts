@@ -57,6 +57,8 @@ const ChildAnchorTag = styled(AnchorTag)`
   display: grid;
   grid-template-columns: 32px 1fr;
   height: unset;
+  min-height: 48px;
+  padding-block: 0;
   > p:first-child {
     grid-column: 2;
   }

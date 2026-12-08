@@ -7,9 +7,9 @@ import {
   useState,
 } from 'react';
 
-import { Typography } from '@equinor/eds-core-react';
+import { Icon, Typography } from '@equinor/eds-core-react';
 
-import { Child, ItemText } from './MenuItem.styles';
+import { Child, IconContainer, ItemText } from './MenuItem.styles';
 import { colors, spacings } from 'src/atoms/style';
 import { SideBarSubMenuItem } from 'src/atoms/types/SideBar';
 import { Search } from 'src/molecules/Search/Search';
@@ -25,7 +25,10 @@ const SearchContainer = styled.div<{ $isOpen: boolean }>`
 const PopupChild = styled(Child)`
   width: 100%;
   min-width: 0;
-  display: block;
+  display: flex;
+  align-items: center;
+  height: auto;
+  min-height: 48px;
   border-bottom: 0;
   color: ${colors.text.static_icons__default.rgba};
 
@@ -140,7 +143,7 @@ export const SearchableSubMenu = ({
           No matching items
         </EmptyResults>
       )}
-      {filteredItems.map((item) =>
+      {filteredItems.map(({ icon, ...item }) =>
         isOpen ? (
           <Child
             key={`${item.to}-${item.name}`}
@@ -149,6 +152,11 @@ export const SearchableSubMenu = ({
             $disabled={!!item.disabled}
             {...item}
           >
+            {icon && (
+              <IconContainer data-testid="sub-item-icon">
+                <Icon data={icon} size={24} />
+              </IconContainer>
+            )}
             <ItemText
               $active={false}
               $disabled={!!item.disabled}
@@ -167,6 +175,15 @@ export const SearchableSubMenu = ({
             $disabled={!!item.disabled}
             {...item}
           >
+            {icon && (
+              <IconContainer data-testid="sub-item-icon">
+                <Icon
+                  data={icon}
+                  size={24}
+                  color={colors.interactive.primary__resting.rgba}
+                />
+              </IconContainer>
+            )}
             {item.name}
           </PopupChild>
         )
