@@ -14,7 +14,10 @@ import {
   HeaderIcon,
   Title,
 } from 'src/molecules/Toast/Toast.styles';
-import { getHeaderIcon } from 'src/molecules/Toast/Toast.utils';
+import {
+  getHeaderIcon,
+  TOAST_BUTTON_COLORS,
+} from 'src/molecules/Toast/Toast.utils';
 
 export interface ToastProps {
   title: string;
@@ -70,6 +73,7 @@ export const Toast: FC<ToastProps> = ({
   };
 
   const usingIcon = getHeaderIcon({ icon, variant });
+  const buttonColor = TOAST_BUTTON_COLORS[variant ?? 'neutral'];
 
   return (
     <Container ref={ref} $variant={variant}>
@@ -85,6 +89,7 @@ export const Toast: FC<ToastProps> = ({
         <CloseButton
           icon={close}
           variant="ghost"
+          color={buttonColor}
           onClick={onClose}
           $variant={variant}
         />
@@ -100,6 +105,7 @@ export const Toast: FC<ToastProps> = ({
       {action && (
         <ActionButton
           variant="outlined"
+          color={buttonColor}
           onClick={handleOnActionClick}
           $variant={variant}
         >

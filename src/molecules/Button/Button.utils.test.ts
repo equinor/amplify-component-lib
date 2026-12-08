@@ -1,4 +1,27 @@
-import { getLoadingColor } from 'src/molecules/Button/Button.utils';
+import {
+  getLoadingColor,
+  getLoadingPalette,
+} from 'src/molecules/Button/Button.utils';
+import { TOKEN_MAPPINGS } from 'src/molecules/Button/tokens/tokens';
+
+test('Uses the EDS progress colors for primary, danger and filled buttons', () => {
+  expect(
+    getLoadingPalette({ variant: 'outlined', color: 'primary' })
+  ).toBeUndefined();
+  expect(
+    getLoadingPalette({ variant: 'ghost', color: 'danger' })
+  ).toBeUndefined();
+  expect(
+    getLoadingPalette({ variant: 'filled', color: 'warning' })
+  ).toBeUndefined();
+});
+
+test('Returns the button color and hover background as loading palette for other colors', () => {
+  expect(getLoadingPalette({ variant: 'outlined', color: 'info' })).toEqual({
+    color: TOKEN_MAPPINGS.info.outlined.color,
+    track: TOKEN_MAPPINGS.info.outlined.hover.backgroundColor,
+  });
+});
 
 test('Returns expected color with color=primary', () => {
   const color = getLoadingColor({

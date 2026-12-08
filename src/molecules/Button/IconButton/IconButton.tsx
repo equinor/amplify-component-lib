@@ -8,7 +8,10 @@ import type {
 } from '@tanstack/react-router';
 import { createLink } from '@tanstack/react-router';
 
-import { getLoadingColor } from 'src/molecules/Button/Button.utils';
+import {
+  getLoadingColor,
+  getLoadingPalette,
+} from 'src/molecules/Button/Button.utils';
 import {
   IconButtonWrapper,
   StyledCircularProgress,
@@ -65,8 +68,10 @@ const BaseIconButton: FC<BaseIconButtonProps> = ({
         <StyledCircularProgress
           size={16}
           $isTertiary={loadingColor === 'tertiary'}
-          $inheritedColors={
-            color === undefined ? getInheritedLoadingColors(variant) : undefined
+          $palette={
+            color === undefined
+              ? getInheritedLoadingColors(variant)
+              : getLoadingPalette({ color, variant })
           }
           color={loadingColor === 'neutral' ? 'neutral' : 'primary'}
         />

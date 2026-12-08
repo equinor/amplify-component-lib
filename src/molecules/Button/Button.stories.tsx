@@ -4,8 +4,16 @@ import { Checkbox, Icon, Snackbar } from '@equinor/eds-core-react';
 import { chevron_down, save } from '@equinor/eds-icons';
 import { Meta, StoryObj } from '@storybook/react-vite';
 
-import { spacings } from 'src/atoms/style';
+import { colors, spacings } from 'src/atoms/style';
+import { Banner } from 'src/molecules/Banner/Banner';
 import { Button } from 'src/molecules/Button/Button';
+import {
+  ExampleRow,
+  IN_COMPONENT_COLOR_LABELS,
+  InComponentContainer,
+  InComponentVariantSurfaces,
+} from 'src/molecules/Button/stories/InComponentStories';
+import { Toast } from 'src/molecules/Toast/Toast';
 import { Tooltip } from 'src/molecules/Tooltip/Tooltip';
 import { Stack } from 'src/storybook';
 
@@ -32,6 +40,12 @@ const meta: Meta<typeof Button> = {
       initial: '/',
       routes: ['$'],
     },
+    docs: {
+      description: {
+        component:
+          'Use the `primary`, `danger` and `neutral` colors for buttons placed directly in the UI. The `warning`, `success` and `info` colors are for in-component use only, see the "In-component variants" and "In-component examples" stories.',
+      },
+    },
   },
   argTypes: {
     loading: {
@@ -48,9 +62,10 @@ const meta: Meta<typeof Button> = {
       },
     },
     color: {
-      options: ['primary', 'danger'],
+      options: ['primary', 'danger', 'neutral', 'warning', 'success', 'info'],
       control: {
         type: 'select',
+        labels: IN_COMPONENT_COLOR_LABELS,
       },
     },
     leadingContent: {
@@ -84,6 +99,15 @@ export const Basic: Story = {
           Outlined
         </Button>
         <Button color="danger" variant="ghost">
+          Ghost
+        </Button>
+      </div>
+      <div style={{ display: 'flex', gap: spacings.medium }}>
+        <Button color="neutral">Filled</Button>
+        <Button color="neutral" variant="outlined">
+          Outlined
+        </Button>
+        <Button color="neutral" variant="ghost">
           Ghost
         </Button>
       </div>
@@ -188,6 +212,17 @@ export const Loading: Story = {
           Ghost
         </Button>
       </div>
+      <div style={{ display: 'flex', gap: spacings.medium }}>
+        <Button loading color="neutral">
+          Filled
+        </Button>
+        <Button loading color="neutral" variant="outlined">
+          Outlined
+        </Button>
+        <Button loading color="neutral" variant="ghost">
+          Ghost
+        </Button>
+      </div>
     </div>
   ),
 };
@@ -221,6 +256,100 @@ export const LinkButton: Story = {
     return <Button linkOptions={{ to: '/faq' }}>I am a link</Button>;
   },
   name: 'Button as a link',
+};
+
+export const InComponentVariants: Story = {
+  name: 'In-component variants',
+  render: () => <InComponentVariantSurfaces />,
+};
+
+export const InComponentExamples: Story = {
+  name: 'In-component examples',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The in-component colors in use: info and warning banners, and success and info toasts.',
+      },
+    },
+  },
+  render: () => (
+    <InComponentContainer>
+      {(['info', 'warning'] as const).map((color) => (
+        <Banner
+          key={color}
+          variant={color}
+          actions={[
+            { label: 'Ghost', color },
+            { label: 'Outlined', color },
+            { label: 'Filled', color },
+          ]}
+        >
+          {`Banner actions use the ${color} color.`}
+        </Banner>
+      ))}
+      <ExampleRow>
+        {(['success', 'info'] as const).map((variant) => (
+          <Toast
+            key={variant}
+            variant={variant}
+            title={`Toast with ${variant} buttons`}
+            description="The action and close buttons follow the toast color."
+            action={{ text: 'Action', onClick: () => undefined }}
+            onClose={() => undefined}
+          />
+        ))}
+      </ExampleRow>
+    </InComponentContainer>
+  ),
+};
+
+export const TestColorTokens: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <>
+      <Button color="neutral" variant="ghost">
+        neutral
+      </Button>
+      <Button color="warning" variant="ghost">
+        warning
+      </Button>
+      <Button color="success" variant="ghost">
+        success
+      </Button>
+      <Button color="info" variant="ghost">
+        info
+      </Button>
+      <Button color="info" variant="outlined" loading>
+        info loading
+      </Button>
+    </>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    const resolveColor = (value: string) => {
+      const probe = document.createElement('span');
+      probe.style.color = value;
+      canvasElement.appendChild(probe);
+      const resolved = getComputedStyle(probe).color;
+      probe.remove();
+      return resolved;
+    };
+    const expected = {
+      neutral: colors.text.static_icons__secondary.rgba,
+      warning: colors.interactive.warning__text.rgba,
+      success: colors.interactive.success__text.rgba,
+      info: colors.interactive.info__text.rgba,
+    };
+
+    for (const [name, token] of Object.entries(expected)) {
+      await expect(canvas.getByRole('button', { name })).toHaveStyle({
+        color: resolveColor(token),
+      });
+    }
+    await expect(canvas.getByRole('progressbar')).toHaveStyle({
+      fill: resolveColor(expected.info),
+    });
+  },
 };
 
 export const TestLoadingState: Story = {

@@ -4,9 +4,12 @@ import { colors, shape, spacings } from 'src/atoms/style';
 import { Button } from 'src/molecules/Button/Button';
 import { IconButton } from 'src/molecules/Button/IconButton/IconButton';
 import type { ToastProps } from 'src/molecules/Toast/Toast';
-import { TOAST_COLORS } from 'src/molecules/Toast/Toast.utils';
+import {
+  TOAST_COLORS,
+  TOAST_ERROR_BUTTON_HOVER,
+} from 'src/molecules/Toast/Toast.utils';
 
-import styled, { keyframes } from 'styled-components';
+import styled, { css, keyframes } from 'styled-components';
 
 interface VariantProps {
   $variant?: ToastProps['variant'];
@@ -44,36 +47,37 @@ export const ActionButton = styled(Button)<VariantProps>`
   align-self: flex-start;
   width: fit-content;
   margin-left: ${spacings.small};
-  color: ${({ $variant }) => getVariantColors($variant).controlForeground};
-  border-color: ${({ $variant }) =>
-    getVariantColors($variant).controlForeground};
-  &:hover {
-    background: ${({ $variant }) =>
-      getVariantColors($variant).controlHoverBackground};
-    color: ${({ $variant }) =>
-      getVariantColors($variant).controlForegroundHover};
-    border-color: ${({ $variant }) =>
-      getVariantColors($variant).controlForegroundHover};
-  }
+  ${({ $variant }) =>
+    $variant === 'error' &&
+    css`
+      color: ${TOAST_COLORS.error.controlForeground};
+      border-color: ${TOAST_COLORS.error.controlForeground};
+      &:hover {
+        background: ${TOAST_ERROR_BUTTON_HOVER.background};
+        color: ${TOAST_ERROR_BUTTON_HOVER.foreground};
+        border-color: ${TOAST_ERROR_BUTTON_HOVER.foreground};
+      }
+    `}
 `;
 
 export const CloseButton = styled(IconButton)<VariantProps>`
   position: absolute;
   top: ${spacings.x_small};
   right: ${spacings.x_small};
-  color: ${({ $variant }) => getVariantColors($variant).controlForeground};
-  &:hover {
-    color: ${({ $variant }) =>
-      getVariantColors($variant).controlForegroundHover};
-    background: ${({ $variant }) =>
-      getVariantColors($variant).controlHoverBackground};
-    border-color: ${({ $variant }) =>
-      getVariantColors($variant).controlHoverBackground};
-    &::before {
-      background: transparent;
-      border-color: transparent;
-    }
-  }
+  ${({ $variant }) =>
+    $variant === 'error' &&
+    css`
+      color: ${TOAST_COLORS.error.controlForeground};
+      &:hover {
+        color: ${TOAST_ERROR_BUTTON_HOVER.foreground};
+        background: ${TOAST_ERROR_BUTTON_HOVER.background};
+        border-color: ${TOAST_ERROR_BUTTON_HOVER.background};
+        &::before {
+          background: transparent;
+          border-color: transparent;
+        }
+      }
+    `}
 `;
 
 export const Description = styled(Typography)`

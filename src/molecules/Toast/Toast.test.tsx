@@ -2,7 +2,8 @@ import { users_circle } from '@equinor/eds-icons';
 import { faker } from '@faker-js/faker';
 
 import { Toast } from './Toast';
-import { TOAST_COLORS } from './Toast.utils';
+import { TOAST_BUTTON_COLORS, TOAST_COLORS } from './Toast.utils';
+import { TOKEN_MAPPINGS } from 'src/molecules/Button/tokens/tokens';
 import { fireEvent, render, waitFor } from 'src/tests/browsertest-utils';
 
 test('throws when duration is not positive', () => {
@@ -52,11 +53,16 @@ test('renders a duration bar and closes after the configured duration', async ()
 
 test.each(Object.entries(TOAST_COLORS))(
   'uses %s colors for container and controls',
-  (variant, colors) => {
+  (name, colors) => {
+    const variant = name as keyof typeof TOAST_COLORS;
+    const buttonColor = TOAST_BUTTON_COLORS[variant];
+    const controlForeground = buttonColor
+      ? TOKEN_MAPPINGS[buttonColor].outlined.color
+      : colors.controlForeground;
     const { container, getByText } = render(
       <Toast
         title="Changes saved"
-        variant={variant as keyof typeof TOAST_COLORS}
+        variant={variant}
         duration={1}
         onClose={vi.fn()}
         action={{ text: 'Undo', onClick: vi.fn() }}
@@ -67,11 +73,11 @@ test.each(Object.entries(TOAST_COLORS))(
       background: colors.containerBackground,
     });
     expect(getByText('Undo')).toHaveStyle({
-      color: colors.controlForeground,
-      borderColor: colors.controlForeground,
+      color: controlForeground,
+      borderColor: controlForeground,
     });
     expect(container.querySelector('header button')).toHaveStyle({
-      color: colors.controlForeground,
+      color: controlForeground,
     });
   }
 );

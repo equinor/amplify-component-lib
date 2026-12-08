@@ -60,15 +60,15 @@ const meta: Meta<typeof Toast> = {
       type: 'number',
     },
     action: {
-      control: 'select',
-      description: 'Optional action button for the toast',
-      options: [undefined, 'withAction'],
+      control: 'boolean',
+      description:
+        'Optional action button for the toast. Toggle to show or hide it.',
       mapping: {
-        undefined: undefined,
-        withAction: {
+        true: {
           onClick: fn(),
           text: 'Read more',
         },
+        false: undefined,
       },
     },
   },
