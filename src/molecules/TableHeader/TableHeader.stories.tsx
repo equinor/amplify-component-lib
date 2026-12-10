@@ -160,6 +160,18 @@ export const WithoutSorting: Story = {
   },
 };
 
+export const WithUnit: Story = {
+  args: {
+    leadingIcon: undefined,
+    children: 'Depth',
+    unit: 'm (MD)',
+  },
+  play: async ({ args, canvas }) => {
+    await expect(canvas.getByText(args.children)).toBeInTheDocument();
+    await expect(canvas.getByText(args.unit!)).toBeInTheDocument();
+  },
+};
+
 export const WithTrailingAction: Story = {
   args: {
     leadingIcon: undefined,

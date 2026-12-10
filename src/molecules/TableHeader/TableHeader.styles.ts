@@ -1,4 +1,6 @@
-import { spacings } from 'src/atoms/style';
+import { Typography } from '@equinor/eds-core-react';
+
+import { colors, spacings } from 'src/atoms/style';
 import { TableHeaderProps } from 'src/molecules/TableHeader/TableHeader';
 import {
   getButtonHoverColor,
@@ -8,6 +10,16 @@ import {
 import styled, { css } from 'styled-components';
 
 export const Wrapper = styled.th``;
+
+export const TextWrapper = styled.span`
+  display: flex;
+  align-items: baseline;
+  gap: ${spacings.x_small};
+`;
+
+export const Unit = styled(Typography)`
+  color: ${colors.text.static_icons__tertiary.rgba};
+`;
 
 export const ActionsWrapper = styled.span`
   display: flex;
