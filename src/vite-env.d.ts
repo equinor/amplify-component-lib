@@ -24,4 +24,6 @@ interface ImportMetaEnv {
   VITE_IS_MOCK?: string;
   VITE_MOCK_USER_PHOTO?: string;
   VITE_MOCK_ROLES?: string;
+  /** Milliseconds before the mocked user is authorized. Defaults to 1000. */
+  VITE_MOCK_AUTH_DELAY?: string;
 }

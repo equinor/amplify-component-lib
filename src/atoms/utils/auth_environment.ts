@@ -112,6 +112,16 @@ const getMockRoles = (mockedRoles: string | undefined): string[] => {
   return JSON.parse(mockedRoles) as string[];
 };
 
+const DEFAULT_MOCK_AUTH_DELAY = 1000;
+
+const getMockAuthDelay = (mockAuthDelay: string | undefined): number => {
+  if (mockAuthDelay === undefined) {
+    return DEFAULT_MOCK_AUTH_DELAY;
+  }
+  const delay = Number(mockAuthDelay);
+  return Number.isFinite(delay) && delay >= 0 ? delay : DEFAULT_MOCK_AUTH_DELAY;
+};
+
 const getAllowedParentDomains = (
   parentDomains: string | undefined
 ): string[] => {
@@ -313,6 +323,7 @@ export const environment = {
   getIsMock,
   getMockUserPhoto,
   getMockRoles,
+  getMockAuthDelay,
   getServiceNowConfigurationItem,
   PORTAL_URL_WITHOUT_LOCALHOST,
 };

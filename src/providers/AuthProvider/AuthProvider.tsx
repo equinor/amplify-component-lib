@@ -4,6 +4,7 @@ import {
   ReactElement,
   ReactNode,
   useContext,
+  useEffect,
   useMemo,
   useState,
 } from 'react';
@@ -16,7 +17,8 @@ import { AuthProviderInner } from './AuthProviderInner';
 import { auth, environment } from 'src/atoms/utils/auth_environment';
 
 const { msalApp } = auth;
-const { getIsMock, getMockUserPhoto, getMockRoles } = environment;
+const { getIsMock, getMockUserPhoto, getMockRoles, getMockAuthDelay } =
+  environment;
 
 export type AuthState = 'loading' | 'authorized' | 'unauthorized';
 
@@ -91,13 +93,20 @@ export const AuthProvider: FC<AuthProviderProps> = ({
     () => getMockRoles(import.meta.env.VITE_MOCK_ROLES),
     []
   );
+  const mockAuthDelay = useMemo(
+    () => getMockAuthDelay(import.meta.env.VITE_MOCK_AUTH_DELAY),
+    []
+  );
+
+  useEffect(() => {
+    if (!isMock) return;
+    const timeout = setTimeout(() => {
+      setAuthState('authorized');
+    }, mockAuthDelay);
+    return () => clearTimeout(timeout);
+  }, [isMock, mockAuthDelay]);
 
   if (isMock) {
-    if (authState === 'loading') {
-      setTimeout(() => {
-        setAuthState('authorized');
-      }, 1000);
-    }
     return (
       <AuthContext.Provider
         value={{
