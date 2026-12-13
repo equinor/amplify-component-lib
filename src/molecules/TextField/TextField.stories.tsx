@@ -8,6 +8,7 @@ import {
   error_filled,
   info_circle,
   lock,
+  search,
   thumbs_up,
   warning_filled,
 } from '@equinor/eds-icons';
@@ -390,6 +391,15 @@ WithIcons.decorators = [
     );
   },
 ];
+
+export const LeadingContent: StoryObject = {
+  args: {
+    id: 'leading-content',
+    label: 'Search',
+    placeholder: 'Search...',
+    leadingContent: <Icon data={search} />,
+  },
+};
 
 export const Datepicker: Story = () => (
   <>
@@ -974,6 +984,34 @@ export const TestLockedIsReadOnly: StoryObject = {
     await userEvent.click(input);
     await expect(input).toHaveFocus();
     await waitFor(() => expect(input).toHaveStyle({ boxShadow: 'none' }));
+  },
+};
+
+export const TestLeadingContent: StoryObject = {
+  tags: ['!dev', '!autodocs'],
+  args: {
+    id: 'text',
+    label: 'Leading',
+    leadingContent: <span data-testid="leading">leading</span>,
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByTestId('leading')).toBeInTheDocument();
+  },
+};
+
+export const TestLockedReplacesLeadingContent: StoryObject = {
+  tags: ['!dev', '!autodocs'],
+  args: {
+    id: 'text',
+    label: 'Locked',
+    locked: true,
+    leadingContent: <span data-testid="leading">leading</span>,
+  },
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvas.queryByTestId('leading')).not.toBeInTheDocument();
+    await expect(
+      canvasElement.querySelector(`path[d="${lock.svgPathData}"]`)
+    ).toBeInTheDocument();
   },
 };
 

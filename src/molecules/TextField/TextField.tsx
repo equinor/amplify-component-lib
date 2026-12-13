@@ -3,6 +3,7 @@ import {
   ChangeEventHandler,
   FC,
   InputHTMLAttributes,
+  ReactNode,
   TextareaHTMLAttributes,
   useEffect,
   useRef,
@@ -43,6 +44,7 @@ export type TextFieldProps = Omit<BaseProps, 'variant'> & {
   locked?: boolean;
   autofilled?: boolean;
   lightBackground?: boolean;
+  leadingContent?: ReactNode;
 } & (
     | TextareaHTMLAttributes<HTMLTextAreaElement>
     | InputHTMLAttributes<HTMLInputElement>
@@ -215,9 +217,11 @@ const Wrapper = styled.div<WrapperProps>`
     height: ${cellInputHeight};
   }
 
-  /* The cell padding above overrides the EDS padding that makes room for the lock adornment */
+  /* The cell padding above overrides the EDS padding that makes room for the lock/leading adornment */
   ${cellInputSelector}[data-input-cell-locked] input,
-  ${cellInputSelector}[data-input-cell-locked] textarea {
+  ${cellInputSelector}[data-input-cell-locked] textarea,
+  ${cellInputSelector}[data-input-cell-leading] input,
+  ${cellInputSelector}[data-input-cell-leading] textarea {
     padding-left: calc(${spacings.small} * 2 + ${spacings.large});
   }
   [data-input-cell] &[data-loading='true']${excludeCellPopoverContent} {
@@ -249,6 +253,7 @@ const LabelWrapper = styled.div`
 /**
  * @param loading - Show loading skeleton on top of the text field.
  * @param lightBackground - If the input should have white background, also when locked. Defaults to false
+ * @param leadingContent - Content (e.g. an icon) shown at the start of the field. Replaced by a lock icon when locked.
  * @param maxCharacters - Maximum number of characters allowed in the text field. Does not enforce the limit, only for display purposes.
  */
 export const TextField: FC<TextFieldProps> = (props) => {
@@ -261,6 +266,7 @@ export const TextField: FC<TextFieldProps> = (props) => {
     locked,
     autofilled,
     lightBackground,
+    leadingContent,
     ...propsWithoutCustomProps
   } = props;
 
@@ -285,11 +291,13 @@ export const TextField: FC<TextFieldProps> = (props) => {
       propsWithoutCustomProps.variant !== 'dirty' && !usingLocked
         ? propsWithoutCustomProps.variant
         : undefined,
-    ...(usingLocked && {
-      readOnly: true,
-      leftAdornments: <Icon data={lock} />,
-    }),
+    ...(usingLocked
+      ? { readOnly: true, leftAdornments: <Icon data={lock} /> }
+      : leadingContent
+        ? { leftAdornments: leadingContent }
+        : {}),
   };
+  const usingLeadingContent = !!leadingContent && !usingLocked;
 
   const usingVariant = loading || usingLocked ? undefined : props.variant;
   const skeletonTop = getSkeletonTop(props);
@@ -347,6 +355,7 @@ export const TextField: FC<TextFieldProps> = (props) => {
       data-input-cell-variant={usingVariant}
       data-input-cell-locked={usingLocked || undefined}
       data-input-cell-autofilled={usingAutofilled || undefined}
+      data-input-cell-leading={usingLeadingContent || undefined}
       ref={handleOnRender}
       $variant={usingVariant}
       $disabled={loading ? false : props.disabled}
