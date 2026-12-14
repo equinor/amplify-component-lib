@@ -61,26 +61,28 @@ export const LoadingColors: Story = {
               <div role="group" aria-label="outside">
                 {buttons}
               </div>
-              {(['info', 'warning', 'danger'] as const).map((bannerVariant) => (
-                <Banner
-                  key={bannerVariant}
-                  variant={bannerVariant}
-                  role="group"
-                  aria-label={bannerVariant}
-                  actions={buttons}
-                >
-                  <Button
-                    variant={variant}
-                    aria-label="Expected color"
-                    style={{
-                      outlineColor:
-                        'color-mix(in srgb, currentColor 20%, transparent)',
-                    }}
+              {(['info', 'warning', 'danger', 'success'] as const).map(
+                (bannerVariant) => (
+                  <Banner
+                    key={bannerVariant}
+                    variant={bannerVariant}
+                    role="group"
+                    aria-label={bannerVariant}
+                    actions={buttons}
                   >
-                    Reference
-                  </Button>
-                </Banner>
-              ))}
+                    <Button
+                      variant={variant}
+                      aria-label="Expected color"
+                      style={{
+                        outlineColor:
+                          'color-mix(in srgb, currentColor 20%, transparent)',
+                      }}
+                    >
+                      Reference
+                    </Button>
+                  </Banner>
+                )
+              )}
               {(['primary', 'danger'] as const).map((color) => {
                 const loadingColor = getLoadingColor({ color, variant });
                 return (
@@ -429,7 +431,7 @@ export const ButtonStates: Story = {
           await expect(onPress.mock.calls[0]).toEqual(onPress.mock.calls[1]);
         }
       });
-      for (const variant of ['info', 'warning', 'danger'] as const) {
+      for (const variant of ['info', 'warning', 'danger', 'success'] as const) {
         await step(
           `${theme} ${variant}: hover, pressed and disabled`,
           async () => {

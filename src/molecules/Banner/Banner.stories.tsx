@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 import { Typography } from '@equinor/eds-core-react';
 import {
+  check_circle_outlined,
   error_outlined,
   info_circle,
   warning_outlined,
@@ -40,7 +41,7 @@ const meta: Meta<typeof Banner> = {
     docs: {
       description: {
         component:
-          'Use banners for page or section-level information, warnings, and errors. Actions accept configs ({ label, ...buttonProps }) or custom JSX. Configs default to filled for one action, outlined/filled for two, and ghost/outlined/filled for three; additional actions default to ghost. Prefer one or two actions. Nested ACL buttons inherit banner colors through CSS variables unless color is explicit. onDismiss adds an icon button; the caller controls visibility. Actions and dismiss can coexist.',
+          'Use banners for page or section-level information, warnings, errors, and successes. Actions accept configs ({ label, ...buttonProps }) or custom JSX. Configs default to filled for one action, outlined/filled for two, and ghost/outlined/filled for three; additional actions default to ghost. Prefer one or two actions. Nested ACL buttons inherit banner colors through CSS variables unless color is explicit. onDismiss adds an icon button; the caller controls visibility. Actions and dismiss can coexist.',
       },
     },
   },
@@ -90,6 +91,7 @@ export const Variants: Story = {
           { label: 'Info', value: { variant: 'info' } },
           { label: 'Warning', value: { variant: 'warning' } },
           { label: 'Danger', value: { variant: 'danger' } },
+          { label: 'Success', value: { variant: 'success' } },
         ]}
       />
     </div>
@@ -99,6 +101,7 @@ export const Variants: Story = {
       ['info', info_circle],
       ['warning', warning_outlined],
       ['danger', error_outlined],
+      ['success', check_circle_outlined],
     ] as const) {
       await expect(getVariantIcon(variant)).toBe(icon);
     }
@@ -236,7 +239,7 @@ export const ActionModes: Story = {
       data-theme={globals.themeToggle}
       style={{ display: 'grid', gap: 25, width: 615, maxWidth: '100%' }}
     >
-      {(['info', 'warning', 'danger'] as const).map((variant) => (
+      {(['info', 'warning', 'danger', 'success'] as const).map((variant) => (
         <div key={variant} style={{ display: 'grid', gap: 21 }}>
           <Banner {...args} variant={variant} />
           <Banner {...args} variant={variant} onDismiss={fn()} />
@@ -247,18 +250,28 @@ export const ActionModes: Story = {
   ),
   play: async ({ canvas, globals }) => {
     const paragraphs = canvas.getAllByText(message);
-    await expect(paragraphs).toHaveLength(9);
-    for (const index of [3, 6]) {
+    await expect(paragraphs).toHaveLength(12);
+    for (const index of [3, 6, 9]) {
       const previous = paragraphs[index - 1].getBoundingClientRect();
       const current = paragraphs[index].getBoundingClientRect();
       await expect(current.top).toBeGreaterThan(previous.bottom);
       await expect(current.left).toBeCloseTo(previous.left, 1);
     }
-    await expect(canvas.getAllByRole('button')).toHaveLength(12);
+    await expect(canvas.getAllByRole('button')).toHaveLength(16);
     const dark = globals.themeToggle === 'dark';
     const actionColors = dark
-      ? ['rgb(183, 232, 255)', 'rgb(255, 198, 122)', 'rgb(255, 171, 176)']
-      : ['rgb(0, 112, 169)', 'rgb(173, 98, 0)', 'rgb(179, 13, 47)'];
+      ? [
+          'rgb(183, 232, 255)',
+          'rgb(255, 198, 122)',
+          'rgb(255, 171, 176)',
+          'rgb(161, 218, 160)',
+        ]
+      : [
+          'rgb(0, 112, 169)',
+          'rgb(173, 98, 0)',
+          'rgb(179, 13, 47)',
+          'rgb(53, 129, 50)',
+        ];
     await waitFor(() =>
       expect(canvas.getAllByRole('button', { name: 'Btn 3' })[0]).toHaveStyle({
         color: actionColors[0],
