@@ -1,4 +1,5 @@
 import {
+  check_circle_outlined,
   error_outlined,
   IconData,
   info_circle,
@@ -15,5 +16,7 @@ export function getVariantIcon(variant: BannerProps['variant']): IconData {
       return warning_outlined;
     case 'danger':
       return error_outlined;
+    case 'success':
+      return check_circle_outlined;
   }
 }

@@ -30,7 +30,7 @@ function isActionConfig(action: unknown): action is BannerActionConfig {
 }
 
 export interface BannerProps extends ComponentPropsWithRef<'div'> {
-  variant: 'info' | 'warning' | 'danger';
+  variant: 'info' | 'warning' | 'danger' | 'success';
   children: ReactNode;
   /** Configs default to ghost/outlined/filled from left to right; JSX allows custom actions. */
   actions?: ReactNode | BannerActionConfig[];

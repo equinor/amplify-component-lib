@@ -24,6 +24,12 @@ export const BANNER_COLORS = {
     hover: colors.interactive.danger__text_hover.rgba,
     nestedHover: colors.interactive.danger__nested_hover.rgba,
   },
+  success: {
+    background: colors.ui.background__success.rgba,
+    text: colors.interactive.success__text.rgba,
+    hover: colors.interactive.success__text_hover.rgba,
+    nestedHover: colors.interactive.success__nested_hover.rgba,
+  },
 } satisfies Record<
   BannerProps['variant'],
   { background: string; text: string; hover: string; nestedHover: string }
@@ -76,6 +82,7 @@ export const BANNER_BUTTON_COLORS = {
   info: 'info',
   warning: 'warning',
   danger: undefined,
+  success: 'success',
 } satisfies Record<BannerProps['variant'], ButtonColors | undefined>;
 
 // Lets nested buttons without an explicit color inherit the banner's button colors.
@@ -83,4 +90,5 @@ export const BANNER_BUTTON_VARIABLES = {
   info: createButtonTokenVariables(TOKEN_MAPPINGS.info),
   warning: createButtonTokenVariables(TOKEN_MAPPINGS.warning),
   danger: createDangerButtonVariables(),
+  success: createButtonTokenVariables(TOKEN_MAPPINGS.success),
 };
